@@ -1,0 +1,42 @@
+#cloud-config
+hostname: pocketglass-god-rootchain
+manage_etc_hosts: true
+
+users:
+  - name: ctfbuilder
+    gecos: "CTF build/maintenance account (instructor-only, key-based)"
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID5NMK/1nY3oy9GRfQHeUfmHHIy6MmcQUYROmUzNjtMg ctf-instructor-build-key"
+
+chpasswd:
+  expire: false
+
+ssh_pwauth: false
+disable_root: true
+
+# This host's ISP intercepts/redirects plain-HTTP requests to
+# archive.ubuntu.com (observed: a 302 to an unrelated ISP portal
+# domain), which breaks apt's InRelease fetch. HTTPS isn't
+# intercepted -- use it for both mirrors.
+apt:
+  primary:
+    - arches: [default]
+      uri: https://archive.ubuntu.com/ubuntu
+  security:
+    - arches: [default]
+      uri: https://security.ubuntu.com/ubuntu
+
+package_update: true
+package_upgrade: false
+packages:
+  - openjdk-17-jdk-headless
+  - python3
+  - python3-pip
+  - python3-flask
+  - unzip
+  - curl
+  - zip
